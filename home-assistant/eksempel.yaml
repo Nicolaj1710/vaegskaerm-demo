@@ -1,0 +1,131 @@
+# Vægskærm til Home Assistant. Ret navnene efter # til dine egne enheder.
+# Slet de dele, du ikke har. Kortet viser kun det, der står her.
+views:
+  - title: Vægskærm
+    path: vaegskaerm
+    type: panel
+    cards:
+      - type: custom:vaegskaerm-kort
+
+        # ---------- Øverst ----------
+        vejr: weather.forecast_home
+        familie:
+          navn: Familien
+          personer:                       # billederne kommer fra Home Assistants personer
+            - navn: Anna
+              enhed: person.anna
+            - navn: Bo
+              enhed: person.bo
+        kalendere:                        # næste aftale vises under familien
+          - calendar.familie
+        foedselsdage: calendar.foedselsdage
+        helligdage: calendar.helligdage
+
+        # ---------- Lys og porte ----------
+        rum:                              # højst 3. Et tryk tænder eller slukker alle lys i rummet
+          - navn: Stuen
+            lys: [light.stue_loft, light.stue_lampe]
+          - navn: 1. sal
+            lys: [light.gang, light.vaerelse]
+          - navn: Udenfor
+            lys: [light.terrasse]
+            # aabn: /lovelace/ude         # åbn en side i stedet for at tænde og slukke
+        porte:                            # højst 2. OBS: et tryk åbner og lukker porten med det samme
+          - navn: Garageport
+            enhed: cover.garageport
+          - navn: Port
+            enhed: cover.port
+
+        # ---------- Kameraer ----------
+        kameraer:                         # højst 3. Nyt billede hvert 10. sekund, tryk for levende billede
+          - navn: Indkørsel
+            enhed: camera.indkoersel
+            person: binary_sensor.indkoersel_person   # må udelades
+            bil: binary_sensor.indkoersel_bil         # må udelades
+          - navn: Haven
+            enhed: camera.haven
+
+        # ---------- Strøm ----------
+        stroem:
+          pris: sensor.elpris             # Strømligning, Energi Data Service eller Nord Pool fra HACS
+          pris_i_morgen: binary_sensor.elpris_i_morgen   # kun Strømligning
+          koeb: sensor.stroem_koeb        # W eller kW. Må gerne være negativ, når du sælger
+          salg: sensor.stroem_salg        # kun hvis salg har sin egen sensor
+          sol: sensor.solceller
+          ladeboks: sensor.ladeboks_effekt
+          co2: sensor.co2_intensitet
+
+        # ---------- Bund ----------
+        musik:
+          - navn: Køkken
+            enhed: media_player.koekken
+        stoevsuger: vacuum.stoevsuger
+
+        # ---------- Elbil ----------
+        bil:
+          navn: Elbilen
+          # billede: /local/bil.png       # uden billede vises en tegnet bil. Bilen skal pege mod højre
+          batteri: sensor.bil_batteri
+          raekkevidde: sensor.bil_raekkevidde
+          maal: sensor.bil_lademaal
+          kapacitet: 77                   # kWh, et tal eller en sensor
+          stik: binary_sensor.bil_ladekabel
+          lader: binary_sensor.bil_lader
+          laas: lock.bil                  # eller en binary_sensor, hvor on betyder ulåst
+          placering: device_tracker.bil
+          kilometer: sensor.bil_kilometer
+          # Bruger du VAG Connect eller Connected Cars, så skriv begyndelsen af navnene.
+          # Så findes resten af sig selv, og linjerne ovenfor kan slettes:
+          # vag_connect: garage_min_bil
+          # connectedcars: min_bil
+          # ladeboks: charger             # begyndelsen af navnene fra OCPP
+          # ladeboks_navn: 11 kW
+          # faser: 3                      # 1 eller 3
+
+        # ---------- Hvidevarer (Home Connect Local) ----------
+        maskiner:                         # begyndelsen af navnene, fx sensor.vaskemaskine_operation_state
+          vaskemaskine: vaskemaskine
+          toerretumbler: toerretumbler
+          opvasker: opvasker
+          ovn: ovn
+          dampovn: dampovn
+        airfryer: airfryer                # VeSync med to kurve, fx sensor.airfryer_basket_1_cooking_status
+
+        # ---------- Ventilation ----------
+        ventilation:
+          klima: climate.ventilation
+          trin: number.ventilation_trin   # 1 til 4
+          trin_navne: [Hverdag, Mere luft, Frisk luft, Bad]
+          program: select.ventilation_program
+          fugt: sensor.luftfugtighed
+          ude: sensor.ventilation_frisk_luft
+          ind: sensor.ventilation_ind_i_huset
+          fra: sensor.ventilation_fra_huset
+          ud: sensor.ventilation_ud_af_huset
+          varmegenbrug: sensor.ventilation_varmegenbrug
+          blaeser_ind: sensor.ventilation_blaeser_ind
+          blaeser_ud: sensor.ventilation_blaeser_ud
+          filter_dage: sensor.ventilation_dage_til_filterskift
+
+        # ---------- Klokken øverst ----------
+        beskeder:                         # ud over åbne porte og færdige maskiner, som kommer af sig selv
+          - enhed: binary_sensor.vandalarm
+            tekst: Vand på gulvet
+            vigtig: true
+          - enhed: lock.bagdoer
+            tilstand: unlocked
+            tekst: Bagdøren er ulåst
+
+        # ---------- Andet ----------
+        genveje:                          # hvor knapperne fører hen: en side, et vindue (#bil) eller en enhed
+          kalender: /calendar
+          energi: /energy
+          mere: /
+          # kameraer: /lovelace/kameraer
+        # flise:                          # en fri flise til højre, fx til skolebeskeder
+        #   titel: Skolen
+        #   linje1: sensor.nyeste_besked
+        #   linje2: Ingen nye beskeder
+        #   ny: binary_sensor.ny_besked
+        #   aabn: /lovelace/skole
+        luk_efter: 120                    # luk et åbent vindue efter så mange sekunder. 0 = aldrig
